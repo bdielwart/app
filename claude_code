@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mijn budget</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Budget">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#eef3f1;--card:#fff;--ink:#14332d;--mute:#56706a;--bar:#1f7a68;--bad:#b83a26;--line:#cddcd7;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1f1c;--card:#172b27;--ink:#e6f2ee;--mute:#9bb5ae;--bar:#54c2a8;--bad:#ff8a75;--line:#2c4540;color-scheme:dark}}
+*{box-sizing:inherit}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,sans-serif}
+main{max-width:30rem;margin:auto;padding:1rem}
+h1{font-size:1.1rem;margin:0}h2{font-size:1.05rem;margin:1.5rem 0 .5rem}
+#over{font-size:3rem;font-weight:800;font-variant-numeric:tabular-nums;margin:.2rem 0}
+.bad{color:var(--bad)}small{color:var(--mute)}
+input,select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.6rem;width:100%;min-width:0}
+button{background:var(--bar);color:var(--bg);border:0;font-weight:700}
+form{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}form button{grid-column:1/-1}
+.r{margin:.7rem 0}.t{display:flex;justify-content:space-between;gap:.5rem}
+.k{height:12px;background:var(--line);border-radius:3px;margin-top:4px;overflow:hidden}.k i{display:block;height:100%;background:var(--bar)}.k i.o{background:var(--bad)}
+li{display:flex;justify-content:space-between;align-items:center;gap:.5rem;border-bottom:1px solid var(--line);padding:.4rem 0}
+ul{list-style:none;padding:0;margin:0}li button{width:auto;background:none;color:var(--mute);font-weight:400}
+</style></head><body><main>
+<h1>Mijn budget</h1>
+<input type="month" id="maand" aria-label="Maand">
+<p style="margin:1rem 0 0">Budget over</p><div id="over">€0,00</div><small id="status">Laden…</small>
+<h2>Toevoegen</h2>
+<form id="f">
+<select id="cat" aria-label="Categorie"></select>
+<input id="bedrag" inputmode="decimal" placeholder="Bedrag in €" aria-label="Bedrag" required>
+<input id="datum" type="date" aria-label="Datum" required>
+<input id="notitie" placeholder="Notitie" aria-label="Notitie">
+<button id="knop" disabled>Voeg toe</button>
+</form>
+<h2>Deze maand</h2><div id="bars"></div>
+<h2>Ingevoerd</h2><ul id="lijst"></ul>
+</main>
+<script>
+const CATS=["Inkomsten","Vaste lasten","Credit card","Boodschappen","Horeca en koffie","Kleding","OV"],LIM={"Horeca en koffie":250,"Kleding":200,"OV":200},SPAAR=1000;
+const $=id=>document.getElementById(id),eur=c=>(c/100).toLocaleString("nl-NL",{style:"currency",currency:"EUR"});
+let items={},store=null;
+const nu=new Date(),vandaag=new Date(nu-nu.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+$("datum").value=vandaag;$("maand").value=vandaag.slice(0,7);
+CATS.forEach(c=>$("cat").add(new Option(c)));$("cat").value="Boodschappen";
+function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
+function teken(){
+  const m=$("maand").value,rows=Object.entries(items).filter(([,x])=>String(x.d).startsWith(m)).sort((a,b)=>b[1].d.localeCompare(a[1].d));
+  const s=Object.fromEntries(CATS.map(c=>[c,0]));
+  rows.forEach(([,x])=>{if(x.c in s)s[x.c]+=Number(x.a)||0});
+  const na=s.Inkomsten-SPAAR*100,over=na-CATS.slice(1).reduce((t,c)=>t+s[c],0);
+  $("over").textContent=eur(over);$("over").className=over<0?"bad":"";
+  const bars=[["Inkomsten",s.Inkomsten],["Inkomsten na sparen",na],...CATS.slice(1).map(c=>[c,s[c]])];
+  const max=Math.max(1,...bars.map(b=>b[1]),...Object.values(LIM).map(v=>v*100));
+  $("bars").replaceChildren(...bars.map(([n,v])=>{
+    const l=LIM[n]*100,r=el("div",null,"r"),t=el("div",null,"t"),k=el("div",null,"k"),i=el("i",null,l&&v>l?"o":"");
+    t.append(el("span",n),el("span",eur(v)+(l?" van "+eur(l):""),v<0||(l&&v>l)?"bad":""));
+    i.style.width=Math.min(100,Math.max(0,v/(l||max)*100))+"%";k.append(i);r.append(t,k);
+    if(l)r.append(el("small",v>l?eur(v-l)+" boven je limiet":"Nog "+eur(l-v)+" over",v>l?"bad":""));
+    if(n==="Inkomsten na sparen")r.append(el("small","€500 vakantie en €500 beleggen eraf"));
+    return r}));
+  $("lijst").replaceChildren(...rows.map(([id,x])=>{
+    const li=el("li"),b=el("button","Wis");
+    li.append(el("span",x.d.slice(8)+"-"+x.d.slice(5,7)+" "+x.c+(x.n?" ("+x.n+")":"")),el("span",eur(x.a)),b);
+    b.onclick=async()=>{if(b.textContent==="Wis"){b.textContent="Zeker?";return}
+      try{await store.del(id)}catch(e){$("status").textContent="Wissen is niet gelukt. Probeer het opnieuw."}};
+    return li}));
+  if(!rows.length)$("lijst").append(el("li","Nog niets deze maand. Begin met je inkomsten."));
+}
+function klaar(tekst){$("status").textContent=tekst;$("knop").disabled=false;teken()}
+function lokaal(){
+  try{items=JSON.parse(localStorage.getItem("budget"))||{}}catch(e){}
+  const bewaar=()=>{teken();try{localStorage.setItem("budget",JSON.stringify(items))}catch(e){$("status").textContent="Opslaan lukt niet op dit apparaat."}};
+  store={set:async(id,x)=>{items[id]=x;bewaar()},del:async id=>{delete items[id];bewaar()}};
+  klaar("Alleen op dit apparaat opgeslagen.");
+}
+$("f").onsubmit=async e=>{
+  e.preventDefault();
+  const a=Math.round(Number($("bedrag").value.trim().replace(",","."))*100);
+  if(!(a>0)){$("status").textContent="Vul een bedrag boven 0 in, bijvoorbeeld 4,50.";return}
+  const x={d:$("datum").value,c:$("cat").value,a,n:$("notitie").value.trim()};
+  $("maand").value=x.d.slice(0,7);
+  try{const p=store.set("p"+Date.now()+Math.random().toString(36).slice(2,6),x);$("bedrag").value="";$("notitie").value="";await p}
+  catch(err){$("status").textContent="Opslaan is niet gelukt. Probeer het opnieuw."}
+};
+$("maand").onchange=teken;lokaal();
+</script></body></html>
+
