@@ -1,2 +1,2 @@
-# budgetalp
+# Budget app
 Test app
