@@ -71,7 +71,7 @@ function lokaal(){
   try{items=JSON.parse(localStorage.getItem("budget"))||{}}catch(e){}
   const bewaar=()=>{teken();try{localStorage.setItem("budget",JSON.stringify(items))}catch(e){$("status").textContent="Opslaan lukt niet op dit apparaat."}};
   store={set:async(id,x)=>{items[id]=x;bewaar()},del:async id=>{delete items[id];bewaar()}};
-  klaar("Alleen op dit apparaat opgeslagen.");
+  klaar("");
 }
 $("f").onsubmit=async e=>{
   e.preventDefault();
