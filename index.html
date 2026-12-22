@@ -5,6 +5,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Budget">
 <style>
+:root{--bar:#d63384;--line:#fbdcea}
+#kop{background:rgba(255,105,180,0.2)}
+#kop,#kop p,#kop div{color:#111a33}
+input,select{border:2px solid rgba(255,105,180,0.2);background:rgba(255,105,180,0.2)}
+button{background:rgba(255,105,180,0.2);color:#111a33}
 :root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#fff;--card:#fff;--ink:#111a33;--mute:#4f5a75;--bar:#0047ab;--bad:#b3261e;--line:#c9d6ee;color-scheme:light;background:#fff}
 *{box-sizing:inherit}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,sans-serif}
 main{max-width:30rem;margin:auto;padding:1rem}
@@ -21,9 +26,9 @@ ul{list-style:none;padding:0;margin:0}li button{width:auto;background:none;color
 #kop{background:var(--bar);color:#fff;border-radius:12px;padding:1rem;margin:1rem 0 .3rem}#kop p{margin:0}#kop,#kop p,#kop div{color:#fff}
 input,select{border:2px solid var(--bar)}
 </style></head><body><main>
-<h1>Mijn budget</h1>
+<h1>Girlboss</h1>
 <input type="month" id="maand" aria-label="Maand">
-<div id="kop"><p>Budget over</p><div id="over">€0,00</div></div><small id="status">Laden…</small>
+<div id="kop"><p>$$$</p><div id="over">€0,00</div></div><small id="status">Laden…</small>
 <h2>Toevoegen</h2>
 <form id="f">
 <select id="cat" aria-label="Categorie"></select>
